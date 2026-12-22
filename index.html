@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06080d">
+<title>Mariia Burmistrova — please do not disturb</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#06080d}
+body{font:12px/1.4 var(--f);color:#111;-webkit-font-smoothing:antialiased;touch-action:none;-webkit-user-select:none;user-select:none}
+.view{position:fixed;inset:0;overflow:hidden}
+.cam{position:absolute;left:0;top:0;width:1536px;height:864px;transform-origin:0 0;will-change:transform}
+.plate{position:absolute;inset:0;width:1536px;height:864px}
+.spot{position:absolute;left:0;top:0;transform-origin:0 0;cursor:pointer;outline:none}
+.spot .in{position:absolute;inset:0;transition:filter .5s,opacity .5s}
+.print .in{inset:4%;mix-blend-mode:multiply;filter:grayscale(.2) contrast(.9)}
+.print .in>*{width:100%;height:100%;object-fit:cover}
+.print.cut .in>*{object-fit:contain}
+.in .lv{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+.spot.hot .in .lv{opacity:1}
+.word .in{inset:8% 10%;mix-blend-mode:multiply;font:700 40px/.9 var(--f);letter-spacing:-.04em;color:#111;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center}
+.phone .in{mix-blend-mode:multiply;display:grid;place-items:center;text-align:center;font:600 34px/1.1 var(--f);color:#223;padding:10%}
+.phone .in i{font-style:normal;font-size:60px;display:block;margin-bottom:8px}
+.screen .in{mix-blend-mode:screen;filter:contrast(1.1) saturate(.8) blur(.3px)}
+.screen .in>*{width:100%;height:100%;object-fit:cover}
+.proj .in{mix-blend-mode:screen;filter:blur(1.2px) saturate(.75);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 35%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 50%,#000 35%,transparent 72%)}
+.proj .in>*{width:100%;height:100%;object-fit:cover}
+.spot.hot .in{filter:none;opacity:1!important}
+.spot.hot.print .in,.spot.hot.word .in,.spot.hot.phone .in{filter:brightness(1.12)}
+.glow{position:absolute;pointer-events:none;mix-blend-mode:screen;border-radius:50%;filter:blur(40px)}
+.dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);pointer-events:none;opacity:0;transition:opacity .4s}
+.dot::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(255,255,255,.5);animation:p 2.4s infinite}
+@keyframes p{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.8);opacity:0}}
+body.ready .dot{opacity:.9}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:5;opacity:.1;mix-blend-mode:overlay;animation:g .45s steps(4) infinite}
+@keyframes g{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-1%,3%)}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(2,3,6,.55))}
+.lab{position:fixed;z-index:20;background:#fff;border:1px solid #111;padding:8px 11px;font:13px/1.3 var(--f);max-width:300px;pointer-events:none;opacity:0;transition:opacity .25s}
+.lab.on{opacity:1}.lab b{display:block;font-weight:700}.lab small{display:block;font-size:12px;margin-top:4px;color:#555}
+.hud{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:flex;justify-content:space-between;align-items:flex-end;font:500 12px var(--f)}
+.hud .all{background:#fff;border:1px solid #111;padding:6px 9px}
+.hud .hint{color:#c9d0e0;opacity:.7}
+/* phone: a guided walk through the six things */
+.sheet{position:fixed;left:12px;right:12px;bottom:12px;z-index:21;background:#fff;border:1px solid #111;display:none}
+.sheet .row{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch}
+.sheet button{font:500 18px var(--f);padding:0 14px}
+.sheet.idle .go{display:none}.sheet .x{display:none;position:absolute;right:0;top:-34px;width:30px;height:30px;background:#fff;border:1px solid #111;font:500 14px var(--f)}.sheet.zoom .x{display:block}.sheet.zoom .n{right:40px}
+.sheet .txt{padding:10px 12px;border-left:1px solid #111;border-right:1px solid #111;font-size:13px;line-height:1.3;min-height:74px}
+.sheet .txt b{display:block}.sheet .txt small{display:block;color:#666;margin-top:3px}
+.sheet .go{display:block;width:100%;border-top:1px solid #111;padding:10px;font:500 13px var(--f);text-align:center}
+.sheet .n{position:absolute;right:10px;top:-22px;color:#c9d0e0;font-size:11px}
+@media (hover:none){.sheet{display:block}.hud{display:none}}
+/* intro */
+.bar{opacity:0;pointer-events:none;transition:opacity 1.2s}
+body.ready .bar{opacity:1;pointer-events:auto}
+.intro{position:fixed;inset:0;z-index:40;background:#000;color:#d9dce4;display:grid;place-items:center;transition:opacity 1.8s ease}
+.intro.gone{opacity:0;pointer-events:none}
+.intro .w{display:grid;justify-items:center;gap:18px;text-align:center}
+.intro p{font:400 15px/1.3 var(--f);letter-spacing:.01em;min-height:1.3em;transition:opacity .6s}
+.intro .ln{width:120px;height:1px;background:#2a2d35;position:relative;overflow:hidden}
+.intro .ln i{position:absolute;inset:0 auto 0 0;width:0;background:#d9dce4;transition:width .5s}
+.intro button{font:500 12px var(--f);color:#8b90a0;opacity:0;transition:opacity .8s}
+.intro.loaded button{opacity:1}
+.fade{position:fixed;inset:0;background:#06080d;z-index:30;pointer-events:none;opacity:0}
+.fade.in{opacity:1;transition:opacity .7s}
+@media(prefers-reduced-motion:reduce){.grain,.dot::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="view" id="view" aria-label="A dark hotel room. My works are in it: a photo on the bedside table, a picture above the bed, a film projected on the sheets, a video on the television, a magazine on the floor, and a do-not-disturb sign on the door."></div>
+<div class="grain" id="grain"></div><div class="vig"></div>
+<div class="lab" id="lab"></div>
+<div class="hud"><span class="hint">Hover around · click to open</span><a class="all" href="works.html">All works →</a></div>
+<div class="sheet" id="sheet"><span class="n" id="n"></span><button class="x" id="x" aria-label="Back to the whole room">×</button><div class="row"><button id="prev" aria-label="Previous">←</button><div class="txt" id="stxt"></div><button id="next" aria-label="Next">→</button></div><button class="go" id="go">Open</button></div>
+<div class="intro" id="intro" role="status"><div class="w"><p id="say">shh.</p><div class="ln"><i id="bar"></i></div><button id="enter">enter quietly</button></div></div>
+<div class="fade" id="fade"></div>
+<noscript><p style="position:fixed;top:80px;left:16px;color:#fff">This room needs JavaScript. <a href="works.html">See the works</a>.</p></noscript>
+<script src="data.js"></script><script src="ui.js"></script>
+<script>
+UI({mid:"Works",midHref:"works.html",right:"About",rightHref:"works.html#about"});
+const touch=matchMedia("(hover:none)").matches,W=Object.fromEntries(WORKS.map(w=>[w.id,w]));
+{const g=document.createElement("canvas");g.width=g.height=200;const x=g.getContext("2d"),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById("grain").style.background=`url(${g.toDataURL()})`}
+
+/* the room: corners of every blank surface on the generated plate (1536×864) */
+const PLATE="plates/dream2.jpg";
+const SPOTS=[
+ {id:"about",kind:"print",src:"img/about_glass.jpg",q:[[309,368],[345,368],[344,414],[304,414]]},
+ {id:"futura",kind:"print",src:"img/futura_poster.jpg",q:[[531,52],[858,52],[858,252],[531,252]],op:.8},
+ {id:"dormant",kind:"proj",src:"media/dormant.mp4",q:[[340,400],[1050,400],[1105,640],[285,640]],op:.5},
+ {id:"voyage",kind:"screen",src:"media/voyage.mp4",q:[[1112,306],[1221,305],[1220,399],[1112,396]]},
+ {id:"iwnwt",kind:"print",src:"c/sk11_1.webp",cut:1,q:[[352,743],[462,721],[509,786],[378,809]],op:.85,group:"mag"},
+ {id:"iwnwt",kind:"print",src:"c/m3.webp",cut:1,q:[[464,721],[574,713],[629,769],[511,786]],op:.85,group:"mag"},
+ {id:"contact",kind:"word",text:"DO NOT DISTURB",q:[[1421,343],[1448,343],[1448,410],[1421,409]],op:.85}
+];
+const TOUR=["about","futura","dormant","voyage","iwnwt","contact"];
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
+function quad(w,h,q){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  const[a,bb,c,d,e,f,g,h2]=solve(A,b);return `matrix3d(${a},${d},0,${g},${bb},${e},0,${h2},0,0,1,0,${c},${f},0,1)`}
+const ctr=id=>{const ps=SPOTS.filter(s=>s.id===id).flatMap(s=>s.q);return[ps.reduce((a,p)=>a+p[0],0)/ps.length,ps.reduce((a,p)=>a+p[1],0)/ps.length]};
+
+const view=document.getElementById("view"),lab=document.getElementById("lab");
+const cam=document.createElement("div");cam.className="cam";view.appendChild(cam);
+const plate=new Image();plate.className="plate";plate.alt="";plate.draggable=false;cam.appendChild(plate);
+const med=(src,cls="",lazy)=>/\.mp4$/.test(src)?`<video class="${cls}" src="${src}" muted loop playsinline ${lazy?'preload="none"':"autoplay"}></video>`:`<img class="${cls}" src="${src}" alt="" draggable="false">`;
+SPOTS.forEach(sp=>{const w=W[sp.id],q=sp.q;
+  const bw=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]),bh=Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1]);const BW=300,BH=Math.round(300*bh/bw);
+  const el=document.createElement("div");el.className="spot "+sp.kind+(sp.cut?" cut":"");el.tabIndex=sp.group&&sp.src.includes("sk")?-1:0;el.dataset.id=sp.id;
+  el.style.cssText=`width:${BW}px;height:${BH}px;transform:${quad(BW,BH,q)}`;
+  let inner;
+  if(sp.kind==="word")inner=sp.text;
+  else if(sp.kind==="phone")inner=`<div><i>☾</i>do not<br>disturb</div>`;
+  else if(sp.id==="about")inner=med(sp.src);
+  else inner=med(sp.src)+(sp.kind==="print"&&w&&w.loop?med(w.loop,"lv",1):"");
+  el.innerHTML=`<div class="in" style="${sp.op?`opacity:${sp.op}`:""}">${inner}</div>`;
+  el.setAttribute("role","link");el.setAttribute("aria-label",sp.id==="about"?"About":sp.id==="contact"?"Do not disturb — contact":w.name);
+  cam.appendChild(el);
+  el.addEventListener("pointerenter",()=>!touch&&hover(sp.id));el.addEventListener("pointerleave",()=>!touch&&hover(null));
+  el.addEventListener("focus",()=>hover(sp.id));el.addEventListener("blur",()=>hover(null));
+  el.addEventListener("keydown",e=>{if(e.key==="Enter")open(sp.id)});
+  el.addEventListener("click",e=>{e.stopPropagation();if(touch){const k=TOUR.indexOf(sp.id);if(k>=0&&(!zoomed||k!==cur)){step(k);return}}open(sp.id)})});
+/* pulsing dots on phones, so it’s clear what can be tapped */
+if(touch)TOUR.forEach(id=>{const[x,y]=ctr(id);const d=document.createElement("div");d.className="dot";d.style.left=x+"px";d.style.top=y+"px";cam.appendChild(d)});
+/* tv light */
+const glow=document.createElement("div");glow.className="glow";{const[x,y]=ctr("voyage"),r=280;glow.style.cssText=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background:#7d93c9`}cam.appendChild(glow);
+
+function describe(id){if(id==="about")return `<b>ABOUT</b>Mariia Burmistrova — art director. Film, fashion, editorial.<small>Barcelona</small>`;
+  if(id==="contact")return `<b>PLEASE DO NOT DISTURB</b>…but if you still want to, contact me:<br>${ME.mail}<small>Instagram ${ME.igName}</small>`;
+  const w=W[id];return `<b>${w.name.toUpperCase()}</b>${w.line}<small>${w.type}${w.year?", "+w.year:""}</small>`}
+let hot=null;
+function hover(id){cam.querySelectorAll(".spot.hot").forEach(e=>{e.classList.remove("hot");e.querySelectorAll(".lv").forEach(v=>v.pause())});hot=id;
+  if(!id){lab.classList.remove("on");return}
+  const els=[...cam.querySelectorAll(`.spot[data-id="${id}"]`)];els.forEach(e=>{e.classList.add("hot");e.querySelectorAll(".lv").forEach(v=>v.play().catch(()=>{}))});
+  if(touch)return;
+  lab.innerHTML=describe(id);const b=els.map(e=>e.getBoundingClientRect()).reduce((a,r)=>({left:Math.min(a.left,r.left),right:Math.max(a.right,r.right),top:Math.min(a.top,r.top)}));
+  const lw=300;let x=b.right+14;if(x+lw>innerWidth-12)x=b.left-lw-14;x=Math.max(12,Math.min(innerWidth-lw-12,x));
+  lab.style.left=x+"px";lab.style.top=Math.max(60,Math.min(innerHeight-150,b.top))+"px";lab.classList.add("on")}
+let zoom=null;
+function open(id){lab.classList.remove("on");const els=[...cam.querySelectorAll(`.spot[data-id="${id}"]`)].map(e=>e.getBoundingClientRect());const b=els[0];zoom={x:b.left+b.width/2,y:b.top+b.height/2,t:0};
+  sessionStorage.setItem("roomSeen",1);
+  setTimeout(()=>{document.getElementById("fade").className="fade in";setTimeout(()=>location.href=id==="about"?"works.html#about":id==="contact"?"mailto:"+ME.mail:"works.html?p="+id,700)},750)}
+
+/* phones: the whole room first; tap a thing (or an arrow) to glide in */
+let cur=0,zoomed=false;const stxt=document.getElementById("stxt"),nEl=document.getElementById("n"),sheet=document.getElementById("sheet");
+function idle(){zoomed=false;hover(null);sheet.className="sheet idle";stxt.innerHTML=`<b>Please do not disturb.</b>Tap something in the room — or use the arrows.`;nEl.textContent=""}
+function step(k){zoomed=true;cur=(k+TOUR.length)%TOUR.length;const id=TOUR[cur];hover(id);sheet.className="sheet zoom";stxt.innerHTML=describe(id);nEl.textContent=`${cur+1} / ${TOUR.length}`;
+  document.getElementById("go").textContent=id==="contact"?"Contact me":id==="about"?"About me":"Open the work"}
+document.getElementById("prev").onclick=()=>step(zoomed?cur-1:TOUR.length-1);document.getElementById("next").onclick=()=>step(zoomed?cur+1:0);
+document.getElementById("go").onclick=()=>open(TOUR[cur]);document.getElementById("x").onclick=idle;
+let sw=null;view.addEventListener("pointerdown",e=>sw={x:e.clientX,y:e.clientY});view.addEventListener("pointerup",e=>{if(!sw||!touch)return;const dx=e.clientX-sw.x;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(e.clientY-sw.y))step(zoomed?cur+(dx<0?1:-1):0);sw=null});
+view.addEventListener("click",e=>{if(touch&&zoomed&&!e.target.closest(".spot"))idle()});
+document.addEventListener("click",e=>{if(!touch&&!e.target.closest(".spot"))hover(null)});
+
+/* camera: desktop = slow drift over the whole room; phone = the room bigger, gliding to the chosen thing */
+let mx=0,my=0,sx=0,sy=0,fx=768,fy=432,tS=innerWidth/1536,ready=false;const t0=performance.now();
+addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function loop(now){const t=(now-t0)/1000,T=now/1000,vw=innerWidth,vh=innerHeight;
+  sx+=(mx-sx)*.03;sy+=(my-sy)*.03;let S,x,y;
+  if(touch&&vh>vw){const top=60,bot=vh-150;const full=vw/1536,close=Math.min((bot-top)*1.02/864,vw*2.6/1536);
+    tS+=((zoomed?close:full)-tS)*.07;S=tS*(1+Math.sin(T*.12)*.004);
+    const[tx,ty]=zoomed?ctr(TOUR[cur]):[768,432];fx+=(tx-fx)*.07;fy+=(ty-fy)*.07;
+    x=vw/2-fx*S;y=(top+bot)/2-fy*S;if(1536*S>vw)x=Math.min(0,Math.max(vw-1536*S,x));else x=(vw-1536*S)/2;if(864*S>bot-top)y=Math.min(top,Math.max(bot-864*S,y))}
+  else{const base=Math.max(vw/1536,vh/864);S=base*(1.03+.04*(1-Math.exp(-t/20))+Math.sin(T*.12)*.005);const w=1536*S,h=864*S;x=(vw-w)/2-sx*26+Math.sin(T*.2)*5;y=(vh-h)/2-sy*14+Math.sin(T*.16+1)*4}
+  let sc=S;if(zoom){zoom.t=Math.min(1,zoom.t+.018);const e=zoom.t*zoom.t*(3-2*zoom.t),k=1+e*3.4;x=zoom.x-(zoom.x-x)*k;y=zoom.y-(zoom.y-y)*k;sc=S*k}
+  cam.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
+  glow.style.opacity=.26+Math.sin(T*9)*.03+Math.sin(T*2.3)*.05;
+  requestAnimationFrame(loop)}
+
+/* intro: be quiet, someone is sleeping */
+const intro=document.getElementById("intro"),say=document.getElementById("say"),bar=document.getElementById("bar");
+const lines=["shh.","someone is sleeping.","please, be quiet."];let li=0,progress=0;
+const iv=setInterval(()=>{li=Math.min(lines.length-1,li+1);say.style.opacity=0;setTimeout(()=>{say.textContent=lines[li];say.style.opacity=1},500)},1500);
+const need=[new Promise(r=>{plate.onload=r;plate.onerror=r;plate.src=PLATE}),...[...cam.querySelectorAll("video[autoplay]")].map(v=>new Promise(r=>{v.addEventListener("loadeddata",r,{once:true});setTimeout(r,6000)}))];
+let done=0;need.forEach(p=>p.then(()=>{done++;bar.style.width=(done/need.length*100)+"%"}));
+const minTime=new Promise(r=>setTimeout(r,sessionStorage.getItem("roomSeen")?600:4600));
+Promise.all([...need,minTime]).then(()=>{clearInterval(iv);intro.classList.add("loaded");
+  const go=()=>{intro.classList.add("gone");document.body.classList.add("ready");ready=true;if(touch)idle()};
+  if(sessionStorage.getItem("roomSeen"))go();else{say.style.opacity=0;setTimeout(()=>{say.textContent="please, be quiet.";say.style.opacity=1},300);document.getElementById("enter").onclick=go;setTimeout(go,2600)}});
+requestAnimationFrame(loop);
+addEventListener("pageshow",e=>{if(e.persisted){document.getElementById("fade").className="fade";zoom=null}});
+</script>
+</body>
+</html>

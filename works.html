@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Works — Mariia Burmistrova</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+body{background:#fff;color:var(--ink);font:15px/1.42 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{padding:84px 16px 0}
+.mast{text-align:center;font:700 clamp(40px,5.4vw,76px)/.92 var(--f);letter-spacing:-.045em}
+.btns{display:grid;grid-template-columns:1fr 1fr;width:min(520px,100%);margin:34px auto 0;border:1px solid var(--ink);font:500 13px var(--f)}
+.btns a{padding:9px;text-align:center}.btns a+a{border-left:1px solid var(--ink)}.btns a:hover{background:#f1f1f1}
+.list{list-style:none;padding:9vh 0 0;margin:0 auto;max-width:1000px;text-align:center}
+.list li{padding:0 0 22px}
+.list a{display:inline-block}
+.list b{display:block;font:700 clamp(30px,3.4vw,48px)/1 var(--f);letter-spacing:-.04em}
+.list small{display:block;font-size:12px;line-height:1.35;margin-top:6px}
+.list a:hover b{color:var(--mute)}
+.peek{position:fixed;z-index:50;width:240px;pointer-events:none;opacity:0;transition:opacity .15s;transform:translate(24px,-50%)}
+.peek.on{opacity:1}.peek img,.peek video{width:100%}
+.about{max-width:520px;margin:16vh auto 0;font-size:15px}
+.about h2,.p-head h1{font:700 clamp(40px,5.4vw,76px)/.92 var(--f);letter-spacing:-.045em;text-align:center;margin-bottom:28px}
+.about p+p{margin-top:1em}
+foot,footer{display:block;margin:20vh auto 0;max-width:1000px;padding:0 0 26px;text-align:center;font-size:12px;line-height:1.5}
+footer .big{font:700 clamp(26px,2.6vw,34px)/1 var(--f);letter-spacing:-.03em;margin-bottom:14px}
+footer a{text-decoration:underline;text-underline-offset:2px}
+/* project */
+.p-head{text-align:center;padding-top:6vh}
+.p-head .cr{font:700 12px/1.45 var(--f)}
+.hero{max-width:1000px;margin:9vh auto 0;position:relative}
+.hero img,.hero video{width:100%;max-height:78vh;object-fit:cover}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;background:#fff;border:1px solid var(--ink);display:grid;place-items:center}
+.play::before{content:"";border-left:9px solid #111;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:2px}
+.txt{max-width:520px;margin:9vh auto 0;font-weight:700}
+.txt p+p{margin-top:1em}
+.txt.r{font-weight:400}
+/* carousel, as in System: click = next */
+.car{margin:12vh 0 0;position:relative;height:min(76vh,760px);overflow:hidden;cursor:e-resize;touch-action:pan-y}
+.car .tr{position:absolute;top:0;bottom:0;left:50%;display:flex;gap:2vw;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.car .sl{flex:0 0 auto;height:100%;display:flex;align-items:center}
+.car .sl img{height:100%;width:auto;max-width:72vw;object-fit:contain}
+.car.cut .sl img{height:96%}
+.car.cut{background:#fff}
+.cc{text-align:center;font-size:12px;margin-top:10px}
+.cc b{display:block}
+.holdh{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
+.car .sk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s;background:#fff}
+.car .sk img{height:92%;width:auto}
+body.hold .car.cut .sk{opacity:1}
+.next{text-align:center;margin-top:18vh}
+.next small{display:block;font-size:12px;margin-bottom:6px}
+.next a{font:700 clamp(36px,4.6vw,64px)/.95 var(--f);letter-spacing:-.045em}
+.next a:hover{color:var(--mute)}
+@media(max-width:700px){.peek{display:none}.car{height:62vh}.car .sl img{max-width:84vw}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="peek" id="peek"></div>
+<script src="data.js"></script><script src="ui.js"></script>
+<script>
+const app=document.getElementById("app"),q=new URLSearchParams(location.search),pid=q.get("p");
+const media=(src,auto=true)=>/\.mp4$/.test(src)?`<video src="${src}" ${auto?"autoplay":""} muted loop playsinline></video>`:`<img src="${src}" alt="">`;
+const foot=`<footer><div class="big">${ME.name}</div>Art director · ${ME.city}<br><a href="mailto:${ME.mail}">${ME.mail}</a><br><a href="${ME.ig}" target="_blank" rel="noopener">Instagram ${ME.igName}</a> · <a href="${ME.li}" target="_blank" rel="noopener">LinkedIn</a></footer>`;
+const W=WORKS.find(w=>w.id===pid);
+if(!W){ /* ===== index ===== */
+  UI({mid:"Works",midHref:"works.html",right:"About",rightHref:"#about"});
+  app.innerHTML=`<h1 class="mast">${ME.name}<br>Works</h1>
+  <div class="btns" style="grid-template-columns:1fr"><a href="index.html">Enter the room</a></div>
+  <ul class="list">${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}"><b>${w.name}.</b><small>${w.type}${w.year?" · "+w.year:""}<br>${w.role||""}</small></a></li>`).join("")}</ul>
+  <section class="about" id="about"><h2>About</h2>
+  <p>Hey, I’m Mariia — a multidisciplinary designer from Moscow, based in Barcelona, working across art direction, graphic design and motion.</p>
+  <p>I’m interested in images, concepts and the process behind them — from idea and moodboards to production and final visuals.</p>
+  <p>Now: IED Barcelona, Graphic Design &amp; Motion. Before: Fine Arts at IED Madrid, Film &amp; Video Art at HSE Moscow.</p>
+  <p>Open to art direction internships, shoots and brand films — 2027. EN / ES / RU.</p></section>${foot}`;
+  const peek=document.getElementById("peek");
+  app.querySelectorAll(".list a").forEach(a=>{const w=WORKS.find(x=>x.id===a.dataset.id);
+    a.onmouseenter=()=>{peek.innerHTML=media(w.loop||cover(w));peek.classList.add("on")};a.onmouseleave=()=>peek.classList.remove("on")});
+  addEventListener("pointermove",e=>{peek.style.left=e.clientX+"px";peek.style.top=e.clientY+"px"});
+}else{ /* ===== project ===== */
+  document.title=W.name+" — "+ME.name;
+  UI({mid:W.name,right:"Back",rightHref:document.referrer&&/room|forest|scene/.test(document.referrer)?document.referrer:"works.html",progress:true});
+  const i=WORKS.indexOf(W),N=WORKS[(i+1)%WORKS.length];
+  const cr=W.credits.map(c=>`${c[0]} — ${c[1]}`).join("<br>");
+  const gal=(arr,cls="",sk)=>`<div class="car ${cls}" data-n="${arr.length}"><div class="tr">${arr.map((s,k)=>`<div class="sl"><img src="${s}" alt="${W.name}, ${k+1} of ${arr.length}" draggable="false"></div>`).join("")}</div>${sk?`<div class="sk"><img alt="Sketch"></div>`:""}</div><p class="cc"><b class="ct">1 of ${arr.length}</b>${W.name}</p>`;
+  app.innerHTML=`<header class="p-head"><h1>${W.name}</h1><p class="cr">${W.type}${W.year?", "+W.year:""}<br>${cr}</p></header>
+  <div class="hero">${media(W.loop||cover(W))}${W.full?`<button class="play" aria-label="Play the film with sound"></button>`:""}</div>
+  <div class="txt"><p>${W.lead}</p></div>
+  ${W.cut?gal(W.cut,"cut",1)+`<p class="holdh">Click for the next look · hold to see the sketch</p>`:""}
+  ${W.text.length?`<div class="txt r">${W.text.map(t=>`<p>${t}</p>`).join("")}</div>`:""}
+  ${W.imgs.length>1||!W.cut?gal(W.imgs.filter(s=>s!==W.hero)):""}
+  ${W.yt?`<div class="txt r"><p><a href="${W.yt}" target="_blank" rel="noopener" style="text-decoration:underline">Watch the full film ↗</a></p></div>`:""}
+  <div class="next"><small>Next</small><a href="works.html?p=${N.id}">${N.name}.</a></div>${foot}`;
+  const pb=app.querySelector(".play");if(pb)pb.onclick=()=>{const h=app.querySelector(".hero");h.innerHTML=`<video src="${W.full}" controls autoplay playsinline></video>`};
+  /* carousels */
+  app.querySelectorAll(".car").forEach(c=>{const tr=c.querySelector(".tr"),sl=[...tr.children],ct=c.nextElementSibling.querySelector(".ct"),n=sl.length;let k=0;
+    const go=j=>{k=(j+n)%n;const s=sl[k];tr.style.transform=`translateX(${-(s.offsetLeft+s.offsetWidth/2)}px)`;ct.textContent=`${k+1} of ${n}`;sl.forEach((x,m)=>x.style.opacity=m===k?1:.35);
+      const sk=c.querySelector(".sk img");if(sk&&W.sketch)sk.src=W.sketch[k%W.sketch.length]};
+    sl.forEach(s=>s.querySelector("img").addEventListener("load",()=>go(k)));
+    let x0=null,t0=0;c.addEventListener("pointerdown",e=>{x0=e.clientX;t0=Date.now()});
+    c.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)go(k+(dx<0?1:-1));else if(Date.now()-t0<350){const r=c.getBoundingClientRect();go(k+(e.clientX<r.left+r.width*.3?-1:1))}});
+    addEventListener("resize",()=>go(k));go(0)});
+  /* hold = sketch (IWNWT) */
+  let ht;const on=e=>{if(!e.target.closest(".car.cut"))return;ht=setTimeout(()=>document.body.classList.add("hold"),380)},off=()=>{clearTimeout(ht);document.body.classList.remove("hold")};
+  addEventListener("pointerdown",on);addEventListener("pointerup",off);addEventListener("pointercancel",off);
+  app.querySelectorAll(".car.cut").forEach(c=>c.addEventListener("contextmenu",e=>e.preventDefault()));
+}
+</script>
+</body>
+</html>
