@@ -34,24 +34,25 @@ html:has(body.light){background:#fff}
 .idx{padding:clamp(130px,20vh,200px) 16px 26vh;text-align:center}
 .idx ol{list-style:none;padding:0;margin:0;display:grid;gap:clamp(14px,2.2vw,30px)}
 .idx li{position:relative}
-.idx li::before{content:"";position:absolute;left:50%;top:-.28em;bottom:-.28em;width:100vw;margin-left:-50vw;background:var(--ink);transform:scaleX(0);transition:transform .55s cubic-bezier(.6,0,.2,1);z-index:0}
-.idx li.on::before{transform:scaleX(1)}
+.idx ol{position:relative}
+.idx .band{position:absolute;left:50%;width:100vw;margin-left:-50vw;top:0;height:0;background:var(--ink);opacity:0;pointer-events:none;z-index:0;transition:transform .7s cubic-bezier(.22,1,.36,1),height .7s cubic-bezier(.22,1,.36,1),opacity .6s ease}
+.idx .band.on{opacity:1}
 .idx a{position:relative;z-index:1;display:inline-block;font:700 clamp(30px,3.6vw,56px)/1.02 var(--f);letter-spacing:-.035em;transition:color .35s ease}
 .idx ol.dim a{color:#d6d6d6}
-.idx ol.dim li.on a{color:#fff}
-.idx .pv{position:absolute;top:50%;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease .08s,transform .6s cubic-bezier(.2,.7,.2,1) .08s}
+.idx ol.dim li.on a{color:#fff;transition-delay:.08s}
+.idx .pv{position:absolute;top:50%;z-index:2;pointer-events:none;opacity:0;filter:blur(6px);transition:opacity .7s ease,filter .7s ease,transform 1.1s cubic-bezier(.22,1,.36,1)}
 .idx .pv img,.idx .pv video{display:block;width:100%;height:100%;object-fit:cover;background:#222}
-.idx .pv.l{right:100%;margin-right:clamp(16px,2vw,32px);width:clamp(90px,8vw,130px);aspect-ratio:3/4;transform:translate(14px,-50%)}
-.idx .pv.r{left:100%;margin-left:clamp(16px,2vw,32px);width:clamp(130px,12vw,190px);aspect-ratio:16/10;transform:translate(-14px,-50%)}
-.idx li.on .pv{opacity:1;transform:translate(0,-50%)}
+.idx .pv.l{right:100%;margin-right:clamp(16px,2vw,32px);width:clamp(90px,8vw,130px);aspect-ratio:3/4;transform:translateY(-50%) scale(.96)}
+.idx .pv.r{left:100%;margin-left:clamp(16px,2vw,32px);width:clamp(130px,12vw,190px);aspect-ratio:16/10;transform:translateY(-50%) scale(.96)}
+.idx li.on .pv{opacity:1;filter:none;transform:translateY(-50%) scale(1)}
 @media(max-width:760px){.idx a{font-size:9.5vw}.idx .pv{display:none}}
 `);
 const second=w=>w.loop||(w.imgs||[]).find(x=>x!==cover(w))||cover(w);
 const pv=(src,c)=>`<span class="pv ${c}" aria-hidden="true">${/\.mp4$/.test(src)?`<video src="${src}" muted loop playsinline preload="none"></video>`:`<img src="${src}" alt="" loading="lazy">`}</span>`;
 app.innerHTML=`<nav class="idx" aria-label="Works"><ol>${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}">${pv(cover(w),"l")}${w.name}${pv(second(w),"r")}</a></li>`).join("")}</ol></nav>${foot}`;
-const ol=app.querySelector(".idx ol"),links=[...ol.querySelectorAll("a")],touch=matchMedia("(hover:none)").matches;
+const ol=app.querySelector(".idx ol"),band=document.createElement("div");band.className="band";ol.prepend(band);const links=[...ol.querySelectorAll("a")],touch=matchMedia("(hover:none)").matches;
 let cur=null;const show=a=>{if(a===cur)return;if(cur){cur.parentNode.classList.remove("on");cur.querySelectorAll("video").forEach(v=>v.pause())}cur=a;
-  if(!a){ol.classList.remove("dim");return}ol.classList.add("dim");a.parentNode.classList.add("on");a.querySelectorAll("video").forEach(v=>v.play().catch(()=>{}))};
+  if(!a){ol.classList.remove("dim");band.classList.remove("on");return}ol.classList.add("dim");a.parentNode.classList.add("on");const li=a.parentNode,pad=li.offsetHeight*.28,fresh=!band.classList.contains("on");if(fresh){band.style.transition="none";band.style.transform=`translateY(${li.offsetTop-pad}px)`;band.style.height=li.offsetHeight+pad*2+"px";band.offsetWidth;band.style.transition=""}band.style.transform=`translateY(${li.offsetTop-pad}px)`;band.style.height=li.offsetHeight+pad*2+"px";band.classList.add("on");a.querySelectorAll("video").forEach(v=>v.play().catch(()=>{}))};
 links.forEach(a=>{a.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")show(a)});a.addEventListener("focus",()=>show(a))});
 ol.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")show(null)});
 if(touch){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(e.target)}),{rootMargin:"-45% 0px -45% 0px"});links.forEach(a=>io.observe(a))}
