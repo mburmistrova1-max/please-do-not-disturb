@@ -33,7 +33,8 @@ body.light{--bg:#fff;--ink:#0b0b0b;--dim:#8a8a8a;--line:#e4e4e4}
 html:has(body.light){background:#fff}
 .idx{padding:clamp(130px,20vh,200px) 16px 26vh;text-align:center}
 .idx ol{list-style:none;padding:0;margin:0;display:grid;gap:clamp(22px,3vw,40px)}
-.idx small{display:block;margin-top:.55em;font:400 clamp(13px,1vw,15px)/1.2 var(--f);letter-spacing:.01em}
+.idx small{display:block;margin-top:.55em;font:400 clamp(13px,1vw,15px)/1.2 var(--f);letter-spacing:.01em;opacity:0;transition:opacity .2s ease}
+.idx a.on small{opacity:1}
 .idx small i{font-style:normal;margin-left:.9em}
 .idx a{position:relative;display:inline-block;color:var(--ink);transition:color .25s ease;font:700 clamp(30px,3.6vw,56px)/1.02 var(--f);letter-spacing:-.035em}
 .idx ol.dim a{color:#d4d4d4}
