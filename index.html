@@ -26,6 +26,15 @@ body{font:12px/1.4 var(--f);color:#111;-webkit-font-smoothing:antialiased;touch-
 .screen .in>*{width:100%;height:100%;object-fit:cover}
 .proj .in{mix-blend-mode:screen;filter:blur(1.2px) saturate(.75);-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 35%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 50%,#000 35%,transparent 72%)}
 .proj .in>*{width:100%;height:100%;object-fit:cover}
+/* the film projected on the bed: masked to the duvet and blended into it, so the folds and shadows stay */
+.spot{z-index:1}
+.spot.bed,.bedglow{z-index:0;clip-path:polygon(24% 0,77% 0,96% 40%,100% 62%,99% 85%,3% 85%,2% 60%,8% 40%)}
+.spot.bed{mix-blend-mode:overlay}
+.bedglow{position:absolute;left:0;top:0;transform-origin:0 0;mix-blend-mode:screen;opacity:.16;pointer-events:none;transition:opacity .5s}
+.bed .in,.bedglow .in{position:absolute;inset:0;-webkit-mask:url(plates/duvet_mask.png) 0 0/100% 100% no-repeat;mask:url(plates/duvet_mask.png) 0 0/100% 100% no-repeat}
+.pl{position:absolute;inset:-4% -2% -2%;perspective:900px;overflow:hidden}
+.pl video{width:100%;height:100%;object-fit:cover;transform:rotateX(22deg) scale(1.12);transform-origin:50% 60%;filter:saturate(.75) contrast(1.15) blur(.6px)}
+.spot.bed.hot .in{filter:brightness(1.15)}
 .spot.hot .in{filter:none;opacity:1!important}
 .spot.hot.print .in,.spot.hot.word .in,.spot.hot.phone .in{filter:brightness(1.12)}
 .glow{position:absolute;pointer-events:none;mix-blend-mode:screen;border-radius:50%;filter:blur(40px)}
@@ -78,7 +87,7 @@ body.ready .bar{opacity:1;pointer-events:auto}
 <noscript><p style="position:fixed;top:80px;left:16px;color:#fff">This room needs JavaScript. <a href="works.html">See the works</a>.</p></noscript>
 <script src="data.js"></script><script src="ui.js"></script>
 <script>
-UI({mid:"Works",midHref:"works.html",right:"About",rightHref:"works.html#about"});
+UI();
 const touch=matchMedia("(hover:none)").matches,W=Object.fromEntries(WORKS.map(w=>[w.id,w]));
 {const g=document.createElement("canvas");g.width=g.height=200;const x=g.getContext("2d"),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById("grain").style.background=`url(${g.toDataURL()})`}
 
@@ -87,7 +96,7 @@ const PLATE="plates/dream2.jpg";
 const SPOTS=[
  {id:"about",kind:"print",src:"img/about_glass.jpg",q:[[309,368],[345,368],[344,414],[304,414]]},
  {id:"futura",kind:"print",src:"img/futura_poster.jpg",q:[[531,52],[858,52],[858,252],[531,252]],op:.8},
- {id:"dormant",kind:"proj",src:"media/dormant.mp4",q:[[340,400],[1050,400],[1105,640],[285,640]],op:.5},
+ {id:"dormant",kind:"bed",src:"media/dormant.mp4",q:[[250,335],[1130,335],[1130,700],[250,700]]},
  {id:"voyage",kind:"screen",src:"media/voyage.mp4",q:[[1112,306],[1221,305],[1220,399],[1112,396]]},
  {id:"iwnwt",kind:"print",src:"c/sk11_1.webp",cut:1,q:[[352,743],[462,721],[509,786],[378,809]],op:.85,group:"mag"},
  {id:"iwnwt",kind:"print",src:"c/m3.webp",cut:1,q:[[464,721],[574,713],[629,769],[511,786]],op:.85,group:"mag"},
@@ -111,10 +120,14 @@ SPOTS.forEach(sp=>{const w=W[sp.id],q=sp.q;
   if(sp.kind==="word")inner=sp.text;
   else if(sp.kind==="phone")inner=`<div><i>☾</i>do not<br>disturb</div>`;
   else if(sp.id==="about")inner=med(sp.src);
+  else if(sp.kind==="bed")inner=`<div class="pl"><video src="${sp.src}" muted loop playsinline autoplay></video></div>`;
   else inner=med(sp.src)+(sp.kind==="print"&&w&&w.loop?med(w.loop,"lv",1):"");
   el.innerHTML=`<div class="in" style="${sp.op?`opacity:${sp.op}`:""}">${inner}</div>`;
   el.setAttribute("role","link");el.setAttribute("aria-label",sp.id==="about"?"About":sp.id==="contact"?"Do not disturb — contact":w.name);
   cam.appendChild(el);
+  if(sp.kind==="bed"){const g=document.createElement("div");g.className="bedglow";g.style.cssText=el.style.cssText;g.innerHTML=el.innerHTML;cam.appendChild(g);
+    const vs=[el,g].map(x=>x.querySelector("video"));setInterval(()=>{if(Math.abs(vs[0].currentTime-vs[1].currentTime)>.15)vs[1].currentTime=vs[0].currentTime},1000);
+    el.addEventListener("pointerenter",()=>g.style.opacity=.3);el.addEventListener("pointerleave",()=>g.style.opacity="")}
   el.addEventListener("pointerenter",()=>!touch&&hover(sp.id));el.addEventListener("pointerleave",()=>!touch&&hover(null));
   el.addEventListener("focus",()=>hover(sp.id));el.addEventListener("blur",()=>hover(null));
   el.addEventListener("keydown",e=>{if(e.key==="Enter")open(sp.id)});
@@ -160,7 +173,7 @@ function loop(now){const t=(now-t0)/1000,T=now/1000,vw=innerWidth,vh=innerHeight
     tS+=((zoomed?close:full)-tS)*.07;S=tS*(1+Math.sin(T*.12)*.004);
     const[tx,ty]=zoomed?ctr(TOUR[cur]):[768,432];fx+=(tx-fx)*.07;fy+=(ty-fy)*.07;
     x=vw/2-fx*S;y=(top+bot)/2-fy*S;if(1536*S>vw)x=Math.min(0,Math.max(vw-1536*S,x));else x=(vw-1536*S)/2;if(864*S>bot-top)y=Math.min(top,Math.max(bot-864*S,y))}
-  else{const base=Math.max(vw/1536,vh/864);S=base*(1.03+.04*(1-Math.exp(-t/20))+Math.sin(T*.12)*.005);const w=1536*S,h=864*S;x=(vw-w)/2-sx*26+Math.sin(T*.2)*5;y=(vh-h)/2-sy*14+Math.sin(T*.16+1)*4}
+  else{const base=Math.max(vw/1536,vh/864);S=base*(1.1+.035*(1-Math.exp(-t/20))+Math.sin(T*.12)*.005);const w=1536*S,h=864*S;x=vw/2-694*S-sx*24+Math.sin(T*.2)*5;y=(vh-h)/2-sy*14+Math.sin(T*.16+1)*4;x=Math.min(0,Math.max(vw-w,x));y=Math.min(0,Math.max(vh-h,y))}
   let sc=S;if(zoom){zoom.t=Math.min(1,zoom.t+.018);const e=zoom.t*zoom.t*(3-2*zoom.t),k=1+e*3.4;x=zoom.x-(zoom.x-x)*k;y=zoom.y-(zoom.y-y)*k;sc=S*k}
   cam.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
   glow.style.opacity=.26+Math.sin(T*9)*.03+Math.sin(T*2.3)*.05;
