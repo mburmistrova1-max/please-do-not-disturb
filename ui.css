@@ -7,8 +7,8 @@ img,video{display:block;max-width:100%}
 .bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:100;display:grid;grid-template-columns:1fr 1.8fr 1fr;width:min(480px,calc(100vw - 24px));background:#fff;color:#111;border:1px solid #111;font:500 13px/1 var(--f);letter-spacing:-.01em}
 .bar>*{padding:10px 8px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;position:relative;text-align:center}
 .bar>*+*{border-left:1px solid #111}
-.bar .mid i{position:absolute;inset:0 auto 0 0;width:0;background:#111;mix-blend-mode:difference;pointer-events:none}
-.bar .mid span{position:relative}
+.bar .mid i{position:absolute;inset:0 auto 0 0;width:0;background:#111;pointer-events:none;transition:width .12s linear}
+.bar .mid span{position:relative;color:#fff;mix-blend-mode:difference}
 .bar a:hover{background:#f1f1f1}
 .bar a:focus-visible{outline:2px solid #111;outline-offset:-4px}
 @media(max-width:380px){.bar{font-size:12px}}
