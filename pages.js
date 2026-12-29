@@ -32,7 +32,9 @@ css(`
 body.light{--bg:#fff;--ink:#0b0b0b;--dim:#8a8a8a;--line:#e4e4e4}
 html:has(body.light){background:#fff}
 .idx{padding:clamp(130px,20vh,200px) 16px 26vh;text-align:center}
-.idx ol{list-style:none;padding:0;margin:0;display:grid;gap:clamp(14px,2.2vw,30px)}
+.idx ol{list-style:none;padding:0;margin:0;display:grid;gap:clamp(22px,3vw,40px)}
+.idx small{display:block;margin-top:.55em;font:400 clamp(13px,1vw,15px)/1.2 var(--f);letter-spacing:.01em}
+.idx small i{font-style:normal;margin-left:.9em}
 .idx a{position:relative;display:inline-block;color:var(--ink);transition:color .25s ease;font:700 clamp(30px,3.6vw,56px)/1.02 var(--f);letter-spacing:-.035em}
 .idx ol.dim a{color:#d4d4d4}
 .idx ol.dim a.on{color:var(--ink);z-index:2}
@@ -45,7 +47,7 @@ html:has(body.light){background:#fff}
 `);
 const second=w=>w.loop||(w.imgs||[]).find(x=>x!==cover(w))||cover(w);
 const pv=(src,c)=>`<span class="pv ${c}" aria-hidden="true">${/\.mp4$/.test(src)?`<video src="${src}" muted loop playsinline preload="none"></video>`:`<img src="${src}" alt="" loading="lazy">`}</span>`;
-app.innerHTML=`<nav class="idx" aria-label="Works"><ol>${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}">${pv(cover(w),"l")}${w.name}${pv(second(w),"r")}</a></li>`).join("")}</ol></nav>${foot}`;
+app.innerHTML=`<nav class="idx" aria-label="Works"><ol>${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}">${pv(cover(w),"l")}${w.name}${pv(second(w),"r")}<small>${w.type}${w.year?`<i>${w.year}</i>`:""}</small></a></li>`).join("")}</ol></nav>${foot}`;
 const ol=app.querySelector(".idx ol"),links=[...ol.querySelectorAll("a")],touch=matchMedia("(hover:none)").matches;
 let cur=null;const show=a=>{if(a===cur)return;if(cur){cur.classList.remove("on");cur.querySelectorAll("video").forEach(v=>v.pause())}cur=a;if(!a){ol.classList.remove("dim");return}ol.classList.add("dim");a.classList.add("on");a.querySelectorAll("video").forEach(v=>v.play().catch(()=>{}))};
 links.forEach(a=>{a.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")show(a)});a.addEventListener("focus",()=>show(a))});
@@ -100,7 +102,7 @@ app.innerHTML=`<header class="hero">${media(W.loop||cover(W))}${W.full?`<button 
  <div><p class="big">${W.lead}</p>${W.text.length||W.yt?`<div class="body">${W.text.map(t=>`<p>${t}</p>`).join("")}${W.yt?`<p><a href="${W.yt}" target="_blank" rel="noopener">Watch the full film ↗</a></p>`:""}</div>`:""}</div></section>
  ${W.cut?gal(W.cut,"cut",1):""}
  ${rest.length?gal(rest):""}
- <a class="next" href="works.html?p=${N.id}">${media(N.loop||cover(N))}<span class="t"><small>Next</small><b>${N.name}</b></span></a>${foot}`;
+ ${foot}`;
 const pb=app.querySelector(".play");if(pb)pb.onclick=()=>{const h=app.querySelector(".hero");h.querySelector("video,img").remove();pb.remove();const v=document.createElement("video");v.src=W.full;v.controls=true;v.autoplay=true;v.playsInline=true;v.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:3";h.appendChild(v)};
 app.querySelectorAll(".car").forEach(c=>{const tr=c.querySelector(".tr"),sl=[...tr.children],ct=c.nextElementSibling.querySelector(".ct"),n=sl.length;let k=0;
   const go=j=>{k=(j+n)%n;const s=sl[k];tr.style.transform=`translateX(${-(s.offsetLeft+s.offsetWidth/2)}px)`;ct.textContent=`${k+1} of ${n}`;sl.forEach((x,m)=>x.style.opacity=m===k?1:.25);
