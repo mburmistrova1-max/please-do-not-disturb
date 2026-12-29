@@ -31,45 +31,47 @@ const css=t=>{const s=document.createElement("style");s.textContent=t;document.h
 
 if(!W){ /* ============ index: only the names ============ */
 UI();
+document.body.classList.add("light");
 css(`
-.stage{position:fixed;inset:0;z-index:0;pointer-events:none}
-.stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .7s ease,transform 6s ease}
-.stage>.on{opacity:.42;transform:scale(1)}
-.stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 30%,var(--bg) 95%)}
-.idx{position:relative;z-index:1;padding:22vh 16px 8vh;text-align:center}
+body.light{--bg:#fff;--ink:#0b0b0b;--dim:#8a8a8a;--line:#e4e4e4}
+html:has(body.light){background:#fff}
+.idx{padding:120px 12px 10vh;text-align:center;position:relative}
 .idx ol{list-style:none;padding:0;margin:0;counter-reset:n}
-.idx li{counter-increment:n}
-.idx a{display:inline-block;font:700 clamp(40px,7.2vw,112px)/.92 var(--f);letter-spacing:-.06em;padding:.04em 0;transition:opacity .35s,color .35s;position:relative}
-.idx a::before{content:counter(n,decimal-leading-zero);position:absolute;left:-2.2em;top:.55em;font:500 12px var(--f);letter-spacing:0;color:var(--dim);opacity:0;transition:opacity .3s}
-.idx a:hover::before,.idx a.on::before{opacity:1}
-.idx ol:hover a:not(:hover){opacity:.18}
-.idx a.on{opacity:1!important}
-.about{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,6vw,90px);align-items:end;max-width:1240px;margin:14vh auto 0;padding:0 24px}
+.idx li{counter-increment:n;position:relative}
+.idx a{display:block;position:relative;padding:.02em 0;transition:background .25s,color .25s}
+.idx .nm{position:relative;display:inline-block;font:800 clamp(34px,6.6vw,108px)/.84 var(--f);letter-spacing:-.045em;text-transform:uppercase;max-width:94vw}
+.idx .nm::before{content:counter(n,decimal-leading-zero);position:absolute;right:100%;top:.32em;margin-right:.7em;font:600 11px/1 var(--f);letter-spacing:.02em;text-transform:none}
+.idx a.on{background:var(--ink);color:var(--bg)}
+.idx .pv{position:absolute;top:50%;width:clamp(120px,14vw,220px);aspect-ratio:4/5;object-fit:cover;opacity:0;pointer-events:none;z-index:2;transition:opacity .25s,transform .45s cubic-bezier(.3,.7,.2,1);background:#111}
+.idx .pv.l{left:max(2vw,calc(50% - 40vw));transform:translateY(-50%) rotate(-2deg) scale(.92)}
+.idx .pv.r{right:max(2vw,calc(50% - 40vw));aspect-ratio:16/10;width:clamp(150px,19vw,300px);transform:translateY(-50%) rotate(1.5deg) scale(.92)}
+.idx a.on .pv{opacity:1;transform:translateY(-50%) rotate(0) scale(1)}
+.idx .hint{font-size:12px;color:var(--dim);margin-top:5vh}
+.about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,6vw,90px);align-items:end;max-width:1240px;margin:10vh auto 0;padding:0 24px;border-top:1px solid var(--ink);padding-top:28px}
 .about img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1)}
-.about h2{font:700 clamp(44px,6vw,96px)/.9 var(--f);letter-spacing:-.06em;margin-bottom:28px}
+.about h2{font:800 clamp(44px,6vw,96px)/.86 var(--f);letter-spacing:-.05em;text-transform:uppercase;margin-bottom:28px}
 .about p{font-size:clamp(17px,1.4vw,20px);line-height:1.45;max-width:36em}
 .about p+p{margin-top:.8em}
 .about .now{color:var(--dim);font-size:15px}
 .contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .contact a{border:1px solid var(--ink);padding:10px 16px;font-size:14px;transition:background .2s,color .2s}
 .contact a:hover{background:var(--ink);color:var(--bg)}
-@media(max-width:760px){.about{grid-template-columns:1fr}.idx a::before{display:none}}
+@media(max-width:760px){.idx{padding:150px 8px 34vh}.idx .nm{font-size:12vw;line-height:.86}.idx a{padding:.06em 0}.about{grid-template-columns:1fr}.idx .nm::before{display:none}.idx .pv.l{width:26vw;left:2vw}.idx .pv.r{width:34vw;right:2vw}.idx a.on .pv{top:auto;bottom:100%;transform:translateY(-8px)}}
 `);
-app.innerHTML=`<div class="stage" id="stage" aria-hidden="true"></div>
-<nav class="idx" aria-label="Works"><ol>${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}">${w.name}</a></li>`).join("")}</ol></nav>
+const second=w=>w.loop||(w.imgs||[]).find(x=>x!==cover(w))||cover(w);
+const pv=(src,cls)=>/\.mp4$/.test(src)?`<video class="pv ${cls}" src="${src}" muted loop playsinline preload="none"></video>`:`<img class="pv ${cls}" src="${src}" alt="" loading="lazy">`;
+app.innerHTML=`<nav class="idx" aria-label="Works"><ol>${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}">${pv(cover(w),"l")}<span class="nm">${w.name}</span>${pv(second(w),"r")}</a></li>`).join("")}</ol></nav>
 <section class="about" id="about"><img src="img/about_glass.jpg" alt="Mariia Burmistrova" loading="lazy">
 <div><h2>About</h2>
 <p>I’m Mariia — an art director from Moscow, based in Barcelona, working across art direction, graphic design and motion.</p>
 <p>I’m interested in images, concepts and the process behind them — from the first idea and the moodboard to the shoot and the final frame.</p>
 <p class="now">Now: IED Barcelona, Graphic Design &amp; Motion. Before: Fine Arts at IED Madrid, Film &amp; Video Art at HSE Moscow. Open to art direction internships, shoots and brand films — 2027. EN / ES / RU.</p>
 <div class="contact"><a href="mailto:${ME.mail}">${ME.mail}</a><a href="${ME.ig}" target="_blank" rel="noopener">Instagram ${ME.igName}</a><a href="${ME.li}" target="_blank" rel="noopener">LinkedIn</a></div></div></section>${foot}`;
-const stage=document.getElementById("stage");const layers={};
-WORKS.forEach(w=>{const d=document.createElement("div");d.innerHTML=media(w.loop||cover(w));const el=d.firstChild;if(el.tagName==="VIDEO"){el.removeAttribute("autoplay");el.preload="none"}stage.appendChild(el);layers[w.id]=el});
-let curId=null;const show=id=>{if(id===curId)return;if(curId){layers[curId].classList.remove("on");layers[curId].pause?.()}curId=id;
-  app.querySelectorAll(".idx a").forEach(a=>a.classList.toggle("on",a.dataset.id===id));if(id){const l=layers[id];l.classList.add("on");l.play?.().catch(()=>{})}};
-app.querySelectorAll(".idx a").forEach(a=>{a.addEventListener("pointerenter",()=>show(a.dataset.id));a.addEventListener("focus",()=>show(a.dataset.id))});
-app.querySelector(".idx ol").addEventListener("pointerleave",()=>show(null));
-if(matchMedia("(hover:none)").matches){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(e.target.dataset.id)}),{rootMargin:"-45% 0px -45% 0px"});app.querySelectorAll(".idx a").forEach(a=>io.observe(a))}
+let curA=null;const show=a=>{if(a===curA)return;if(curA){curA.classList.remove("on");curA.querySelectorAll("video").forEach(v=>v.pause())}curA=a;if(a){a.classList.add("on");a.querySelectorAll("video").forEach(v=>v.play().catch(()=>{}))}};
+const links=[...app.querySelectorAll(".idx a")];
+links.forEach(a=>{a.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")show(a)});a.addEventListener("focus",()=>show(a))});
+app.querySelector(".idx ol").addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")show(null)});
+if(matchMedia("(hover:none)").matches){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(e.target)}),{rootMargin:"-46% 0px -46% 0px"});links.forEach(a=>io.observe(a))}
 if(location.hash==="#about")setTimeout(()=>document.getElementById("about").scrollIntoView(),50);
 }else{ /* ============ a project ============ */
 document.title=W.name+" — "+ME.name;UI({progress:true});

@@ -7,11 +7,11 @@
 <title>Mariia Burmistrova — please do not disturb</title>
 <link rel="stylesheet" href="ui.css">
 <style>
-html,body{height:100%;overflow:hidden;background:#06080d}
+html,body{height:100%;overflow:hidden;background:#04090f}
 body{font:12px/1.4 var(--f);color:#111;-webkit-font-smoothing:antialiased;touch-action:none;-webkit-user-select:none;user-select:none}
 .view{position:fixed;inset:0;overflow:hidden}
-.cam{position:absolute;left:0;top:0;width:1536px;height:864px;transform-origin:0 0;will-change:transform}
-.plate{position:absolute;inset:0;width:1536px;height:864px}
+.cam{position:absolute;left:0;top:0;width:1686px;height:864px;transform-origin:0 0;will-change:transform}
+.plate{position:absolute;inset:0;width:1686px;height:864px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 97%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 97%,transparent),linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
 .spot{position:absolute;left:0;top:0;transform-origin:0 0;cursor:pointer;outline:none}
 .spot .in{position:absolute;inset:0;transition:filter .5s,opacity .5s}
 .print .in{inset:4%;mix-blend-mode:multiply;filter:grayscale(.2) contrast(.9)}
@@ -87,12 +87,12 @@ body.ready .bar{opacity:1;pointer-events:auto}
 <noscript><p style="position:fixed;top:80px;left:16px;color:#fff">This room needs JavaScript. <a href="works.html">See the works</a>.</p></noscript>
 <script src="data.js"></script><script src="ui.js"></script>
 <script>
-UI();
+UI({home:1});
 const touch=matchMedia("(hover:none)").matches,W=Object.fromEntries(WORKS.map(w=>[w.id,w]));
 {const g=document.createElement("canvas");g.width=g.height=200;const x=g.getContext("2d"),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);document.getElementById("grain").style.background=`url(${g.toDataURL()})`}
 
-/* the room: corners of every blank surface on the generated plate (1536×864) */
-const PLATE="plates/dream2.jpg";
+/* the room: corners of every blank surface on the generated plate (1536×864, shifted by OX after the left extension) */
+const PLATE="plates/dream3.jpg",PW=1686,OX=150;
 const SPOTS=[
  {id:"about",kind:"print",src:"img/about_glass.jpg",q:[[309,368],[345,368],[344,414],[304,414]]},
  {id:"futura",kind:"print",src:"img/futura_poster.jpg",q:[[531,52],[858,52],[858,252],[531,252]],op:.8},
@@ -102,6 +102,7 @@ const SPOTS=[
  {id:"iwnwt",kind:"print",src:"c/m3.webp",cut:1,q:[[464,721],[574,713],[629,769],[511,786]],op:.85,group:"mag"},
  {id:"contact",kind:"word",text:"DO NOT DISTURB",q:[[1421,343],[1448,343],[1448,410],[1421,409]],op:.85}
 ];
+SPOTS.forEach(s=>s.q=s.q.map(([x,y])=>[x+OX,y]));
 const TOUR=["about","futura","dormant","voyage","iwnwt","contact"];
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
 function quad(w,h,q){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
@@ -165,15 +166,15 @@ view.addEventListener("click",e=>{if(touch&&zoomed&&!e.target.closest(".spot"))i
 document.addEventListener("click",e=>{if(!touch&&!e.target.closest(".spot"))hover(null)});
 
 /* camera: desktop = slow drift over the whole room; phone = the room bigger, gliding to the chosen thing */
-let mx=0,my=0,sx=0,sy=0,fx=768,fy=432,tS=innerWidth/1536,ready=false;const t0=performance.now();
+let mx=0,my=0,sx=0,sy=0,fx=843,fy=432,tS=innerWidth/1686,ready=false;const t0=performance.now();
 addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
 function loop(now){const t=(now-t0)/1000,T=now/1000,vw=innerWidth,vh=innerHeight;
   sx+=(mx-sx)*.03;sy+=(my-sy)*.03;let S,x,y;
-  if(touch&&vh>vw){const top=60,bot=vh-150;const full=vw/1536,close=Math.min((bot-top)*1.02/864,vw*2.6/1536);
+  if(touch&&vh>vw){const top=60,bot=vh-150;const full=vw/1686,close=Math.min((bot-top)*1.02/864,vw*2.6/1686);
     tS+=((zoomed?close:full)-tS)*.07;S=tS*(1+Math.sin(T*.12)*.004);
-    const[tx,ty]=zoomed?ctr(TOUR[cur]):[768,432];fx+=(tx-fx)*.07;fy+=(ty-fy)*.07;
-    x=vw/2-fx*S;y=(top+bot)/2-fy*S;if(1536*S>vw)x=Math.min(0,Math.max(vw-1536*S,x));else x=(vw-1536*S)/2;if(864*S>bot-top)y=Math.min(top,Math.max(bot-864*S,y))}
-  else{const base=Math.max(vw/1536,vh/864);S=base*(1.1+.035*(1-Math.exp(-t/20))+Math.sin(T*.12)*.005);const w=1536*S,h=864*S;x=vw/2-694*S-sx*24+Math.sin(T*.2)*5;y=(vh-h)/2-sy*14+Math.sin(T*.16+1)*4;x=Math.min(0,Math.max(vw-w,x));y=Math.min(0,Math.max(vh-h,y))}
+    const[tx,ty]=zoomed?ctr(TOUR[cur]):[843,432];fx+=(tx-fx)*.07;fy+=(ty-fy)*.07;
+    x=vw/2-fx*S;y=(top+bot)/2-fy*S;if(1686*S>vw)x=Math.min(0,Math.max(vw-1686*S,x));else x=(vw-1686*S)/2;if(864*S>bot-top)y=Math.min(top,Math.max(bot-864*S,y))}
+  else{const base=Math.min(vw/1640,vh/850);S=base*(1+.012*(1-Math.exp(-t/20))+Math.sin(T*.12)*.003);const w=1686*S,h=864*S;x=vw/2-868*S-sx*14+Math.sin(T*.2)*4;y=(vh-h)/2-sy*8+Math.sin(T*.16+1)*3}
   let sc=S;if(zoom){zoom.t=Math.min(1,zoom.t+.018);const e=zoom.t*zoom.t*(3-2*zoom.t),k=1+e*3.4;x=zoom.x-(zoom.x-x)*k;y=zoom.y-(zoom.y-y)*k;sc=S*k}
   cam.style.transform=`translate(${x}px,${y}px) scale(${sc})`;
   glow.style.opacity=.26+Math.sin(T*9)*.03+Math.sin(T*2.3)*.05;
