@@ -33,13 +33,13 @@ body.light{--bg:#fff;--ink:#0b0b0b;--dim:#8a8a8a;--line:#e4e4e4}
 html:has(body.light){background:#fff}
 .idx{padding:clamp(130px,20vh,200px) 16px 26vh;text-align:center}
 .idx ol{list-style:none;padding:0;margin:0;display:grid;gap:clamp(22px,3vw,40px)}
-.idx small{display:block;margin-top:.55em;font:400 clamp(13px,1vw,15px)/1.2 var(--f);letter-spacing:.01em;opacity:0;transition:opacity .2s ease}
+.idx small{display:block;margin-top:.55em;font:400 clamp(13px,1vw,15px)/1.2 var(--f);letter-spacing:.01em;opacity:0;transition:opacity .12s ease}
 .idx a.on small{opacity:1}
 .idx small i{font-style:normal;margin-left:.9em}
-.idx a{position:relative;display:inline-block;color:var(--ink);transition:color .25s ease;font:700 clamp(30px,3.6vw,56px)/1.02 var(--f);letter-spacing:-.035em}
+.idx a{position:relative;display:inline-block;color:var(--ink);transition:color .12s ease;font:700 clamp(30px,3.6vw,56px)/1.02 var(--f);letter-spacing:-.035em}
 .idx ol.dim a{color:#d4d4d4}
 .idx ol.dim a.on{color:var(--ink);z-index:2}
-.idx .pv{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;opacity:0;transition:opacity .2s ease}
+.idx .pv{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;opacity:0;transition:opacity .12s ease}
 .idx .pv img,.idx .pv video{display:block;width:100%;height:100%;object-fit:cover;background:#eee}
 .idx .pv.l{right:100%;margin-right:clamp(20px,2.4vw,40px);width:clamp(90px,8vw,130px);aspect-ratio:3/4}
 .idx .pv.r{left:100%;margin-left:clamp(20px,2.4vw,40px);width:clamp(130px,12vw,190px);aspect-ratio:16/10}
@@ -51,8 +51,8 @@ const pv=(src,c)=>`<span class="pv ${c}" aria-hidden="true">${/\.mp4$/.test(src)
 app.innerHTML=`<nav class="idx" aria-label="Works"><ol>${WORKS.map(w=>`<li><a href="works.html?p=${w.id}" data-id="${w.id}">${pv(cover(w),"l")}${w.name}${pv(second(w),"r")}<small>${w.type}${w.year?`<i>${w.year}</i>`:""}</small></a></li>`).join("")}</ol></nav>${foot}`;
 const ol=app.querySelector(".idx ol"),links=[...ol.querySelectorAll("a")],touch=matchMedia("(hover:none)").matches;
 let cur=null;const show=a=>{if(a===cur)return;if(cur){cur.classList.remove("on");cur.querySelectorAll("video").forEach(v=>v.pause())}cur=a;if(!a){ol.classList.remove("dim");return}ol.classList.add("dim");a.classList.add("on");a.querySelectorAll("video").forEach(v=>v.play().catch(()=>{}))};
-links.forEach(a=>{a.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")show(a)});a.addEventListener("focus",()=>show(a))});
-ol.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch")show(null)});
+let lt;links.forEach(a=>{a.addEventListener("pointerenter",e=>{if(e.pointerType==="touch")return;clearTimeout(lt);show(a)});a.addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;clearTimeout(lt);lt=setTimeout(()=>show(null),60)});a.addEventListener("focus",()=>show(a));a.addEventListener("blur",()=>show(null))});
+let sy=scrollY;addEventListener("scroll",()=>{if(!touch&&cur&&!cur.matches(":hover"))show(null)},{passive:true});
 if(touch){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(e.target)}),{rootMargin:"-45% 0px -45% 0px"});links.forEach(a=>io.observe(a))}
 }else{ /* ============ a project ============ */
 document.title=W.name+" — "+ME.name;UI({progress:true});
