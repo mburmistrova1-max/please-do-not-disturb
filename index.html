@@ -141,9 +141,9 @@ function describe(id){if(id==="about")return `<b>ABOUT</b>Mariia Burmistrova —
   if(id==="contact")return `<b>PLEASE DO NOT DISTURB</b>…but if you still want to, contact me:<br>${ME.mail}<small>Instagram ${ME.igName}</small>`;
   const w=W[id];return `<b>${w.name.toUpperCase()}</b>${w.line}<small>${w.type}${w.year?", "+w.year:""}</small>`}
 let hot=null;
-function hover(id){cam.querySelectorAll(".spot.hot").forEach(e=>{e.classList.remove("hot");e.querySelectorAll(".lv").forEach(v=>v.pause())});hot=id;
+function hover(id){cam.querySelectorAll(".spot.hot").forEach(e=>{e.classList.remove("hot");e.querySelectorAll(".lv").forEach(v=>v.pause&&v.pause())});hot=id;
   if(!id){lab.classList.remove("on");return}
-  const els=[...cam.querySelectorAll(`.spot[data-id="${id}"]`)];els.forEach(e=>{e.classList.add("hot");e.querySelectorAll(".lv").forEach(v=>v.play().catch(()=>{}))});
+  const els=[...cam.querySelectorAll(`.spot[data-id="${id}"]`)];els.forEach(e=>{e.classList.add("hot");e.querySelectorAll(".lv").forEach(v=>v.play&&v.play().catch(()=>{}))});
   if(touch)return;
   lab.innerHTML=describe(id);const b=els.map(e=>e.getBoundingClientRect()).reduce((a,r)=>({left:Math.min(a.left,r.left),right:Math.max(a.right,r.right),top:Math.min(a.top,r.top)}));
   const lw=300;let x=b.right+14;if(x+lw>innerWidth-12)x=b.left-lw-14;x=Math.max(12,Math.min(innerWidth-lw-12,x));
