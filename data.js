@@ -1,5 +1,11 @@
 /* All text comes from her Readymag portfolio / project files. Nothing invented; unknowns are left empty. */
 window.WORKS=[
+{id:"circl",name:"CIRCL",line:"Matcha, coffee, mindful movement and community.",type:"Creative intern",year:"Since May 2026 – present",role:"Content, concepts, packaging, campaigns",
+ hero:"img/circl_snow.jpg",
+ lead:"CIRCL is a matcha bar and shop in Barcelona built around coffee, mindful movement and community — a space that slows you down.",
+ text:["As creative intern I shoot content, run the TikTok and make Instagram posts, and develop ideas and concepts: drinks, packaging and seasonal concepts, window and in-store displays.","Shown here: product visuals for the matcha and hōjicha tins, the matcha and hōjicha labels, the loyalty card, and the concept for the Iced Hojicha launch — four cinematic editorial reels. I also worked on the collaborations with MIETIS and Nobu Barcelona."],
+ credits:[["Role","Creative intern"],["Period","May 2026 – present"],["Place","CIRCL, Barcelona"]],
+ imgs:["img/circl_tins.jpg","img/circl_wood.jpg","img/circl_duo.jpg","img/circl_ritual.jpg","img/circl_table.jpg","img/circl_sift.jpg","img/circl_label_matcha.jpg","img/circl_label_hojicha.jpg","img/circl_loyalty.jpg","img/circl_reel_1.jpg","img/circl_reel_2.jpg","img/circl_reel_3.jpg","img/circl_reel_4.jpg","img/circl_reel_5.jpg","img/circl_reel_6.jpg"]},
 {id:"dormant",name:"Dormant",line:"Fashion editorial exploring unconsciousness.",type:"Editorial project",year:2026,role:"Art direction",
  loop:"media/dormant.mp4",
  lead:"An experimental fashion magazine about sleep, unconsciousness and the in-between states of perception.",
