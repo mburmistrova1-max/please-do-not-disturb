@@ -6,7 +6,7 @@ window.WORKS=[
  text:["Fashion editorials, photography and written pieces blend blurred imagery, soft distortions and dreamlike atmospheres with themes of insomnia, memory and emotional states.","Through visual narratives, interviews and conceptual spreads, the publication looks at the body as a space of transition — where identity softens and perception shifts between clarity and abstraction."],
  credits:[["Art direction","Mariia Burmistrova"],["3D & AR interactive design","Sofia Nikol Strokina Medvedev"],["Editorial production","Anastasiia Zarva"],["Curated by","Maria del Mar Ferrer Ferrer"]],
  imgs:["img/dormant_06.jpg","img/dsel_06.jpg","img/dormant_02.jpg","img/dsel_10.jpg","img/dormant_07.jpg","img/dsel_01.jpg","img/dormant_04.jpg","img/dsel_11.jpg","img/dormant_08.jpg","img/dsel_08.jpg"]},
-{id:"into",name:"Into",line:"What are you into today?",type:"Brand identity",year:2025,role:"Brand identity, teaser",
+{id:"into",name:"Into",line:"What are you into today?",type:"Brand identity",year:2026,role:"Brand identity, teaser",
  loop:"media/into.mp4",full:"media/into_full.mp4",
  lead:"Identity and teaser for a film club — FILMOTEKA.",text:[],
  credits:[["Brand identity, teaser","Mariia Burmistrova"]],
