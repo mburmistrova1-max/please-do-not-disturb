@@ -74,6 +74,7 @@ body.ready .bar{opacity:1;pointer-events:auto}
 .fade{position:fixed;inset:0;background:#06080d;z-index:30;pointer-events:none;opacity:0}
 .fade.in{opacity:1;transition:opacity .7s}
 @media(prefers-reduced-motion:reduce){.grain,.dot::after{animation:none}}
+.spot.card{mix-blend-mode:normal}.spot.card .in{opacity:1}.spot.card img{display:block;width:100%;height:100%;object-fit:fill;filter:brightness(.5) saturate(.6) sepia(.15) hue-rotate(180deg);transition:filter .3s}.spot.card.hot img{filter:brightness(.78) saturate(.6) sepia(.1) hue-rotate(180deg)}
 </style>
 </head>
 <body>
@@ -95,15 +96,15 @@ const touch=matchMedia("(hover:none)").matches,W=Object.fromEntries(WORKS.map(w=
 const PLATE="plates/dream3.jpg",PW=1686,OX=150;
 const SPOTS=[
  {id:"about",kind:"print",src:"img/about_glass.jpg",q:[[309,368],[345,368],[344,414],[304,414]]},
- {id:"futura",kind:"print",src:"img/futura_poster.jpg",q:[[531,52],[858,52],[858,252],[531,252]],op:.8},
+ {id:"into",kind:"print",src:"media/into_frame.mp4",q:[[531,52],[858,52],[858,252],[531,252]],op:.85},
  {id:"dormant",kind:"bed",src:"media/dormant.mp4",q:[[250,335],[1130,335],[1130,700],[250,700]]},
  {id:"voyage",kind:"screen",src:"media/voyage.mp4",q:[[1112,306],[1221,305],[1220,399],[1112,396]]},
  {id:"iwnwt",kind:"print",src:"c/sk11_1.webp",cut:1,q:[[352,743],[462,721],[509,786],[378,809]],op:.85,group:"mag"},
  {id:"iwnwt",kind:"print",src:"c/m3.webp",cut:1,q:[[464,721],[574,713],[629,769],[511,786]],op:.85,group:"mag"},
- {id:"contact",kind:"word",text:"DO NOT DISTURB",q:[[1421,343],[1448,343],[1448,410],[1421,409]],op:.85}
+ {id:"contact",kind:"card",src:"img/door_card.png",q:[[1410,285],[1459,285],[1459,415],[1410,415]]}
 ];
 SPOTS.forEach(s=>s.q=s.q.map(([x,y])=>[x+OX,y]));
-const TOUR=["about","futura","dormant","voyage","iwnwt","contact"];
+const TOUR=["about","into","dormant","voyage","iwnwt","contact"];
 function solve(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=Array(n);for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}return x}
 function quad(w,h,q){const s=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=s[i],[u,v]=q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
   const[a,bb,c,d,e,f,g,h2]=solve(A,b);return `matrix3d(${a},${d},0,${g},${bb},${e},0,${h2},0,0,1,0,${c},${f},0,1)`}
@@ -119,12 +120,13 @@ SPOTS.forEach(sp=>{const w=W[sp.id],q=sp.q;
   el.style.cssText=`width:${BW}px;height:${BH}px;transform:${quad(BW,BH,q)}`;
   let inner;
   if(sp.kind==="word")inner=sp.text;
+  else if(sp.kind==="card")inner=`<img src="${sp.src}" alt="" draggable="false">`;
   else if(sp.kind==="phone")inner=`<div><i>☾</i>do not<br>disturb</div>`;
   else if(sp.id==="about")inner=med(sp.src);
   else if(sp.kind==="bed")inner=`<div class="pl"><video src="${sp.src}" muted loop playsinline autoplay></video></div>`;
   else inner=med(sp.src)+(sp.kind==="print"&&w&&w.loop?med(w.loop,"lv",1):"");
   el.innerHTML=`<div class="in" style="${sp.op?`opacity:${sp.op}`:""}">${inner}</div>`;
-  el.setAttribute("role","link");el.setAttribute("aria-label",sp.id==="about"?"About":sp.id==="contact"?"Do not disturb — contact":w.name);
+  el.setAttribute("role","link");el.setAttribute("aria-label",sp.id==="about"?"About":sp.id==="contact"?"Contact":w.name);
   cam.appendChild(el);
   if(sp.kind==="bed"){const g=document.createElement("div");g.className="bedglow";g.style.cssText=el.style.cssText;g.innerHTML=el.innerHTML;cam.appendChild(g);
     const vs=[el,g].map(x=>x.querySelector("video"));setInterval(()=>{if(Math.abs(vs[0].currentTime-vs[1].currentTime)>.15)vs[1].currentTime=vs[0].currentTime},1000);
@@ -138,8 +140,8 @@ if(touch)TOUR.forEach(id=>{const[x,y]=ctr(id);const d=document.createElement("di
 /* tv light */
 const glow=document.createElement("div");glow.className="glow";{const[x,y]=ctr("voyage"),r=280;glow.style.cssText=`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background:#7d93c9`}cam.appendChild(glow);
 
-function describe(id){if(id==="about")return `<b>ABOUT</b>Mariia Burmistrova — art director. Film, fashion, editorial.<small>Barcelona</small>`;
-  if(id==="contact")return `<b>PLEASE DO NOT DISTURB</b>…but if you still want to, contact me:<br>${ME.mail}<small>Instagram ${ME.igName}</small>`;
+function describe(id){if(id==="about")return `<b>ABOUT</b>`;
+  if(id==="contact")return `<b>CONTACT</b>`;
   const w=W[id];return `<b>${w.name.toUpperCase()}</b>${w.line}<small>${w.type}${w.year?", "+w.year:""}</small>`}
 let hot=null;
 function hover(id){cam.querySelectorAll(".spot.hot").forEach(e=>{e.classList.remove("hot");e.querySelectorAll(".lv").forEach(v=>v.pause&&v.pause())});hot=id;
