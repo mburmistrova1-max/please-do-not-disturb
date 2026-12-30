@@ -183,9 +183,9 @@ function loop(now){const t=(now-t0)/1000,T=now/1000,vw=innerWidth,vh=innerHeight
   glow.style.opacity=.26+Math.sin(T*9)*.03+Math.sin(T*2.3)*.05;
   requestAnimationFrame(loop)}
 
-/* intro: be quiet, someone is sleeping */
+/* intro: be quiet, Mariia is sleeping */
 const intro=document.getElementById("intro"),say=document.getElementById("say"),bar=document.getElementById("bar");
-const lines=["shh.","someone is sleeping.","please, be quiet."];let li=0,progress=0;
+const lines=["shh.","Mariia is sleeping.","please, be quiet."];let li=0,progress=0;
 const iv=setInterval(()=>{li=Math.min(lines.length-1,li+1);say.style.opacity=0;setTimeout(()=>{say.textContent=lines[li];say.style.opacity=1},500)},1500);
 const need=[new Promise(r=>{plate.onload=r;plate.onerror=r;plate.src=PLATE}),...[...cam.querySelectorAll("video[autoplay]")].map(v=>new Promise(r=>{v.addEventListener("loadeddata",r,{once:true});setTimeout(r,6000)}))];
 let done=0;need.forEach(p=>p.then(()=>{done++;bar.style.width=(done/need.length*100)+"%"}));
