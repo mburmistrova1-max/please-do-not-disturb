@@ -55,7 +55,7 @@ let lt;links.forEach(a=>{a.addEventListener("pointerenter",e=>{if(e.pointerType=
 let sy=scrollY;addEventListener("scroll",()=>{if(!touch&&cur&&!cur.matches(":hover"))show(null)},{passive:true});
 if(touch){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(e.target)}),{rootMargin:"-45% 0px -45% 0px"});links.forEach(a=>io.observe(a))}
 }else{ /* ============ a project ============ */
-document.title=W.name+" — "+ME.name;UI({progress:true});
+document.title=W.name+" — "+ME.name;UI({progress:true,project:W.name});
 css(`
 .hero{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#000}
 .hero>img,.hero>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;animation:kb 18s ease-out both}
@@ -93,16 +93,67 @@ body.hold .car.cut .sk{opacity:1}
 .next .t{position:absolute;left:24px;bottom:24px;z-index:1}
 .next small{display:block;font-size:13px;color:#d8d5cf;margin-bottom:8px}
 .next b{font:700 clamp(44px,8vw,130px)/.86 var(--f);letter-spacing:-.065em}
+.car .sl.on img{cursor:zoom-in}
+/* blocks: a laid-out project page */
+.blk{max-width:1400px;margin:0 auto;padding:0 24px}
+.blk .it{margin-top:clamp(40px,8vh,96px)}
+.blk .it img,.blk .it video{width:100%;height:auto;cursor:zoom-in;background:#000}
+.blk .row{display:grid;gap:clamp(10px,1.6vw,24px);align-items:end}
+.blk .narrow{max-width:760px;margin-left:auto;margin-right:auto}
+.blk .cap{font-size:13px;color:var(--dim);margin-top:10px}
+.blk .vw{position:relative}
+.blk .snd{position:absolute;right:12px;bottom:12px;font-size:12px;border:1px solid rgba(255,255,255,.5);color:#fff;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);padding:7px 10px}
+.sec{max-width:1400px;margin:clamp(90px,18vh,200px) auto 0;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,5vw,80px);border-top:1px solid var(--line);padding-top:16px}
+.sec h2{font:500 13px/1.4 var(--f);color:var(--dim);letter-spacing:.02em;text-transform:uppercase}
+.sec p{font:500 clamp(19px,1.7vw,24px)/1.3 var(--f);letter-spacing:-.015em;max-width:30em}
+/* process: loose cut-outs; click one and it turns */
+.col{position:relative;max-width:1400px;margin:6vh auto 0;height:clamp(900px,120vw,1500px)}
+.col .pc{position:absolute;cursor:pointer;transition:transform .7s cubic-bezier(.2,.8,.2,1.2),filter .4s;will-change:transform;user-select:none}
+.col .pc img{width:100%;height:auto;display:block;pointer-events:none}
+.col .pc.ph img{box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.col .pc.png img{filter:drop-shadow(0 14px 20px rgba(0,0,0,.45))}
+.col .pc:hover{filter:brightness(1.08)}
+@media(max-width:760px){.sec{grid-template-columns:1fr}.col{height:1300px}}
+/* laptop on black */
+.lap{background:#000;margin-top:5vh;padding:clamp(40px,9vh,110px) 24px clamp(30px,6vh,70px)}
+.lap .mb{width:min(1080px,100%);margin:0 auto}
+.lap .scr{background:#0d0d0f;border:1px solid #2a2a2e;border-radius:18px 18px 4px 4px;padding:2.2% 2.2% 3.2%;position:relative}
+.lap .scr::before{content:"";position:absolute;top:.9%;left:50%;width:5px;height:5px;border-radius:50%;background:#26262a;transform:translateX(-50%)}
+.lap .scr video{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;display:block;border-radius:2px;background:#0b0b0b}
+.lap .base{height:clamp(10px,1.4vw,18px);margin:0 -7%;background:linear-gradient(#cfd0d4,#8d8f95 60%,#5b5d62);border-radius:0 0 18px 18px;position:relative}
+.lap .base::before{content:"";position:absolute;left:50%;top:0;width:14%;height:45%;transform:translateX(-50%);background:#a6a8ad;border-radius:0 0 8px 8px}
+.lap .ln{text-align:center;margin-top:clamp(30px,5vh,56px);font-size:14px;color:#cfccc6}
+.lap .ln a{border-bottom:1px solid #6d6a65;padding-bottom:2px}
+.lap .ln a:hover{color:#fff;border-color:#fff}
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:300;background:rgba(6,6,8,.96);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.lb.on{opacity:1;pointer-events:auto}
+.lb .st{max-width:88vw;max-height:86vh;display:flex}
+.lb .st img,.lb .st video{max-width:88vw;max-height:86vh;width:auto;height:auto;object-fit:contain}
+.lb .nv{position:absolute;top:0;bottom:0;width:12vw;min-width:56px;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;opacity:.55;transition:opacity .2s}
+.lb .nv:hover{opacity:1}
+.lb .pv{left:0}.lb .nx{right:0}
+.lb .x{position:absolute;top:16px;right:20px;font-size:13px;color:#fff;opacity:.7}
+.lb .ct{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:12px;color:#aaa}
 `);
 const i=WORKS.indexOf(W),N=WORKS[(i+1)%WORKS.length];
 const gal=(arr,cls="",sk)=>`<div class="car ${cls}" data-n="${arr.length}"><div class="tr">${arr.map((s,k)=>`<div class="sl"><img src="${s}" alt="${W.name}, ${k+1} of ${arr.length}" draggable="false" loading="lazy"></div>`).join("")}</div>${sk?`<div class="sk"><img alt="Sketch"></div>`:""}</div><p class="cc"><span><b class="ct">1 of ${arr.length}</b></span><span>${sk?"Click for the next look · hold to see the sketch":"Click for the next image"}</span></p>`;
-const rest=W.imgs.filter(s=>s!==W.hero);
+const rest=(W.imgs||[]).filter(s=>s!==W.hero);
+const isV=s=>/\.mp4$/.test(s);
+const vid=(s,extra="")=>`<div class="vw"><video src="${s}" muted loop playsinline preload="metadata" ${extra}></video><button class="snd" type="button">Sound on</button></div>`;
+const one=b=>b.v?vid(b.v):`<img src="${b.i}" alt="${W.name}" loading="lazy">`;
+const blocks=W.blocks?W.blocks.map(b=>{
+  if(b.h)return `<section class="sec"><h2>${b.h}</h2>${b.p?`<p>${b.p}</p>`:"<p></p>"}</section>`;
+  if(b.collage)return `<div class="col">${b.collage.map(s=>`<div class="pc ${/\.png$/.test(s)?"png":"ph"}"><img src="${s}" alt="" loading="lazy" draggable="false"></div>`).join("")}</div>`;
+  if(b.site)return `<div class="lap"><div class="mb"><div class="scr"><video src="${b.site}" muted loop playsinline autoplay></video></div><div class="base"></div></div><p class="ln"><a href="${b.link}" target="_blank" rel="noopener">${b.link.replace(/^https?:\/\//,"").replace(/\/$/,"")} ↗</a></p></div>`;
+  if(b.row)return `<div class="blk"><div class="it row" style="grid-template-columns:${b.cols||b.row.map(()=>"1fr").join(" ")}">${b.row.map(x=>`<div>${one(x)}${x.cap?`<p class="cap">${x.cap}</p>`:""}</div>`).join("")}</div></div>`;
+  return `<div class="blk"><div class="it ${b.narrow?"narrow":""}">${one(b)}${b.cap?`<p class="cap">${b.cap}</p>`:""}</div></div>`}).join(""):"";
 app.innerHTML=`<header class="hero">${media(W.loop||cover(W))}${W.full?`<button class="play">Play the film with sound</button>`:""}
  <div class="t"><h1>${W.name}</h1><p class="meta">${W.type}${W.year?" · "+W.year:""}<br>${W.role||""}</p></div></header>
  <section class="lead"><dl>${W.credits.map(c=>`<div><dt>${c[0]}</dt><dd>${c[1]}</dd></div>`).join("")}</dl>
  <div><p class="big">${W.lead}</p>${W.text.length||W.yt?`<div class="body">${W.text.map(t=>`<p>${t}</p>`).join("")}${W.yt?`<p><a href="${W.yt}" target="_blank" rel="noopener">Watch the full film ↗</a></p>`:""}</div>`:""}</div></section>
  ${W.cut?gal(W.cut,"cut",1):""}
- ${rest.length?gal(rest):""}
+ ${W.blocks?blocks:rest.length?gal(rest):""}
  ${foot}`;
 const pb=app.querySelector(".play");if(pb)pb.onclick=()=>{const h=app.querySelector(".hero");h.querySelector("video,img").remove();pb.remove();const v=document.createElement("video");v.src=W.full;v.controls=true;v.autoplay=true;v.playsInline=true;v.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:3";h.appendChild(v)};
 app.querySelectorAll(".car").forEach(c=>{const tr=c.querySelector(".tr"),sl=[...tr.children],ct=c.nextElementSibling.querySelector(".ct"),n=sl.length;let k=0;
@@ -110,9 +161,33 @@ app.querySelectorAll(".car").forEach(c=>{const tr=c.querySelector(".tr"),sl=[...
     const sk=c.querySelector(".sk img");if(sk&&W.sketch)sk.src=W.sketch[k%W.sketch.length]};
   sl.forEach(s=>s.querySelector("img").addEventListener("load",()=>go(k)));
   let x0=null,t0=0;c.addEventListener("pointerdown",e=>{x0=e.clientX;t0=Date.now()});
-  c.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)go(k+(dx<0?1:-1));else if(Date.now()-t0<350){const r=c.getBoundingClientRect();go(k+(e.clientX<r.left+r.width*.3?-1:1))}});
+  c.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;c.dataset.moved=Math.abs(dx)>8?"1":"0";if(Math.abs(dx)>40)go(k+(dx<0?1:-1));else if(Date.now()-t0<350){const s=e.target.closest(".sl");if(s&&sl.indexOf(s)===k&&!c.classList.contains("cut"))return;const r=c.getBoundingClientRect();go(k+(e.clientX<r.left+r.width*.5?-1:1))}});
   c.tabIndex=0;c.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(k+1);if(e.key==="ArrowLeft")go(k-1)});
   addEventListener("resize",()=>go(k));go(0)});
+/* lightbox: click a picture to see it full screen; sides step through, empty space closes */
+const lb=document.createElement("div");lb.className="lb";lb.innerHTML=`<div class="st"></div><button class="nv pv" type="button" aria-label="Previous">←</button><button class="nv nx" type="button" aria-label="Next">→</button><button class="x" type="button">Close</button><p class="ct"></p>`;document.body.appendChild(lb);
+let L=[],li=0;const st=lb.querySelector(".st");
+const show=j=>{li=(j+L.length)%L.length;const s=L[li];st.innerHTML=isV(s)?`<video src="${s}" controls autoplay playsinline></video>`:`<img src="${s}" alt="">`;lb.querySelector(".ct").textContent=L.length>1?`${li+1} / ${L.length}`:"";lb.querySelectorAll(".nv").forEach(b=>b.style.display=L.length>1?"":"none")};
+const openLB=(list,j)=>{L=list;show(j);lb.classList.add("on");document.querySelectorAll(".blk video").forEach(v=>v.pause())};
+const closeLB=()=>{lb.classList.remove("on");st.innerHTML="";vis.forEach(v=>v.play().catch(()=>{}))};
+lb.addEventListener("click",e=>{if(e.target.closest(".pv"))show(li-1);else if(e.target.closest(".nx"))show(li+1);else if(!e.target.closest(".st"))closeLB()});
+addEventListener("keydown",e=>{if(!lb.classList.contains("on"))return;if(e.key==="Escape")closeLB();if(e.key==="ArrowRight")show(li+1);if(e.key==="ArrowLeft")show(li-1)});
+/* carousels: the picture in the middle opens, the others step */
+app.querySelectorAll(".car").forEach(c=>{const list=[...c.querySelectorAll(".sl img")].map(i=>i.getAttribute("src"));
+  c.addEventListener("click",e=>{const s=e.target.closest(".sl");if(s&&s.style.opacity==="1"&&!c.classList.contains("cut")&&c.dataset.moved!=="1")openLB(list,[...s.parentNode.children].indexOf(s))},true)});
+/* blocks: every picture and film opens; films play only on screen */
+const media2=[...app.querySelectorAll(".blk img,.blk video")];const srcs=media2.map(m=>m.getAttribute("src"));
+media2.forEach((m,k)=>m.addEventListener("click",()=>openLB(srcs,k)));
+const vis=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){vis.add(v);v.play().catch(()=>{})}else{vis.delete(v);v.pause()}}),{threshold:.25});
+app.querySelectorAll(".blk video,.lap video").forEach(v=>io.observe(v));
+app.querySelectorAll(".snd").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const v=b.previousElementSibling;v.muted=!v.muted;b.textContent=v.muted?"Sound on":"Sound off";if(!v.muted)app.querySelectorAll(".blk video").forEach(o=>{if(o!==v){o.muted=true;o.nextElementSibling.textContent="Sound on"}})}));
+/* process cut-outs: scattered, a click turns them a little */
+app.querySelectorAll(".col").forEach(col=>{let seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;const ps=[...col.children],n=ps.length,mob=innerWidth<760;
+  ps.forEach((pc,k)=>{const w=(mob?28:13)+r()*(mob?18:11),row=Math.floor(k/(mob?3:5)),rows=Math.ceil(n/(mob?3:5));
+    pc.style.width=w+"%";pc.style.left=Math.max(0,Math.min(100-w,((k%(mob?3:5))/(mob?3:5))*100+(r()-.5)*10))+"%";pc.style.top=(row/rows)*86+(r()-.5)*5+"%";
+    let a=(r()-.5)*14;pc.style.transform=`rotate(${a}deg)`;pc.style.zIndex=k;
+    pc.addEventListener("click",()=>{a+=(r()<.5?-1:1)*(8+r()*14);pc.style.transform=`rotate(${a}deg) scale(1.04)`;pc.style.zIndex=100+(++top);setTimeout(()=>pc.style.transform=`rotate(${a}deg)`,350)})})});
+let top=0;
 let ht;addEventListener("pointerdown",e=>{if(e.target.closest(".car.cut"))ht=setTimeout(()=>document.body.classList.add("hold"),380)});
 const off=()=>{clearTimeout(ht);document.body.classList.remove("hold")};addEventListener("pointerup",off);addEventListener("pointercancel",off);
 app.querySelectorAll(".car.cut").forEach(c=>c.addEventListener("contextmenu",e=>e.preventDefault()));
